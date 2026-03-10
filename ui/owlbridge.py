@@ -211,11 +211,14 @@ def runMC(plan):
     N = kz.getCaseKey("MC_cases")
     log_x = kz.getCaseKey("histogram_log_x_mc")
     log_x = False if log_x is None else bool(log_x)
+    confidence_pct = kz.getCaseKey("MC_confidence_pct")
+    confidence_pct = 75 if confidence_pct is None else int(confidence_pct)
 
     objective, options = kz.getSolveParameters()
     try:
         mybar = progress.Progress()
-        fig, summary = plan1.runMC(objective, options, N, figure=True, progcall=mybar, log_x=log_x)
+        fig, summary = plan1.runMC(objective, options, N, figure=True, progcall=mybar,
+                                   log_x=log_x, confidence_pct=confidence_pct)
         kz.storeCaseKey("monteCarloPlot", fig)
         kz.storeCaseKey("monteCarloSummary", summary)
     except Exception as e:

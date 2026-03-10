@@ -2541,7 +2541,7 @@ class Plan:
         return N, df
 
     @_timer
-    def runMC(self, objective, options, N, verbose=False, figure=False, progcall=None, log_x=False):
+    def runMC(self, objective, options, N, verbose=False, figure=False, progcall=None, log_x=False, confidence_pct=75):
         """
         Run Monte Carlo simulations on plan.
         """
@@ -2586,7 +2586,8 @@ class Plan:
         self.mylog.resetVerbose()
 
         fig, description = self._plotter.plot_histogram_results(
-            objective, df, N, self.year_n, self.n_d, self.N_i, self.phi_j, log_x=log_x)
+            objective, df, N, self.year_n, self.n_d, self.N_i, self.phi_j,
+            log_x=log_x, confidence_pct=confidence_pct)
         self.mylog.print(description.getvalue())
 
         if figure:

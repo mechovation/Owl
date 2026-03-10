@@ -58,6 +58,14 @@ else:
                 "Values below $1k are excluded when on."
             )
             kz.getToggle("Log scale (x-axis)", "histogram_log_x_mc", callback=kz.setpull, help=help_log_x)
+            st.markdown("#### :orange[Confidence]")
+            kz.initCaseKey("MC_confidence_pct", 75)
+            help_conf = (
+                "Report the spending rate that succeeds in this percentage of simulated scenarios. "
+                "Higher values are more conservative and produce a lower spending number."
+            )
+            kz.getIntNum("Confidence level (%)", "MC_confidence_pct", step=5,
+                         min_value=50, max_value=95, help=help_conf)
 
     st.divider()
     fig = kz.getCaseKey("monteCarloPlot")

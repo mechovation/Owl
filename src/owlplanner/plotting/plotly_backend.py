@@ -542,7 +542,7 @@ class PlotlyBackend(PlotBackend):
 
         return fig
 
-    def plot_histogram_results(self, objective, df, N, year_n, n_d=None, N_i=1, phi_j=None, log_x=False):
+    def plot_histogram_results(self, objective, df, N, year_n, n_d=None, N_i=1, phi_j=None, log_x=False, confidence_pct=75):
         """Show a histogram of values from historical data or Monte Carlo simulations.
 
         If log_x is True, use log-spaced bins and a log-scale x-axis (log-normal style).
@@ -765,6 +765,8 @@ class PlotlyBackend(PlotBackend):
                 mmin = 1000 * df.iloc[:, q].min()
                 mmax = 1000 * df.iloc[:, q].max()
                 print(f"{leads[q]:>12}:           Range: {u.d(mmin)} - {u.d(mmax)}", file=description)
+                val = 1000 * df.iloc[:, q].quantile(1 - confidence_pct / 100)
+                print(f"{leads[q]:>12}:  {confidence_pct}% confidence: {u.d(val)}", file=description)
 
             return fig, description
 
