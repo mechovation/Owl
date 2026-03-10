@@ -117,6 +117,17 @@ else:
                               disabled=fromFile, help=helpmsg)
 
     st.divider()
+    st.markdown("#### :orange[Early Withdrawals (Pre-59½)]")
+    helpmsg = (
+        "Prevent the optimizer from taking any tax-deferred withdrawals before age 59½. "
+        "Planned 72(t) SEPP and penalized distributions entered in the Financial Profile "
+        "are fixed inputs and are always included regardless of this setting."
+    )
+    kz.initCaseKey("noPenaltyWithdrawals", False)
+    kz.getToggle("No unplanned early withdrawals from tax-deferred accounts",
+                 "noPenaltyWithdrawals", help=helpmsg)
+
+    st.divider()
     st.markdown("#### :orange[Medicare]")
     cols = st.columns(3, gap="large", vertical_alignment="top")
     with cols[0]:

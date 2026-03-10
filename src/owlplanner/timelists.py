@@ -28,7 +28,7 @@ from . import utils as u
 
 # Expected headers in each excel sheet, one per individual.
 # Optional columns (e.g. "other inc") default to zero when absent for backward compatibility.
-_optionalTimeHorizonItems = ["other inc", "net inv", "HSA ctrb"]
+_optionalTimeHorizonItems = ["other inc", "net inv", "HSA ctrb", "72t dist", "early dist"]
 _timeHorizonItems = [
     "year",
     "anticipated wages",
@@ -41,6 +41,8 @@ _timeHorizonItems = [
     "Roth IRA ctrb",
     "HSA ctrb",
     "Roth conv",
+    "72t dist",
+    "early dist",
     "big-ticket items",
 ]
 _requiredTimeHorizonItems = [

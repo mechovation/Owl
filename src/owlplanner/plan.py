@@ -287,6 +287,10 @@ class Plan:
         self.other_inc_in = np.zeros((self.N_i, self.N_n))
         self.netinv_in = np.zeros((self.N_i, self.N_n))
         self.Lambda_in = np.zeros((self.N_i, self.N_n))
+        # IRC §72(t) SEPP: penalty-free fixed early IRA distributions (ordinary income, no 10% penalty).
+        self.sepp_in = np.zeros((self.N_i, self.N_n))
+        # Planned early IRA distributions subject to the 10% penalty (ordinary income + penalty).
+        self.early_dist_in = np.zeros((self.N_i, self.N_n))
         # Go back 5 years for maturation rules on IRA and Roth.
         self.myRothX_in = np.zeros((self.N_i, self.N_n + 5))
         self.kappa_ijn = np.zeros((self.N_i, self.N_j, self.N_n + 5))
@@ -1208,6 +1212,10 @@ class Plan:
             self.other_inc_in[i, :h] = self.timeLists[iname]["other inc"].iloc[5:5+h]
             self.netinv_in[i, :h] = self.timeLists[iname]["net inv"].iloc[5:5+h]
             self.Lambda_in[i, :h] = self.timeLists[iname]["big-ticket items"].iloc[5:5+h]
+            if "72t dist" in self.timeLists[iname].columns:
+                self.sepp_in[i, :h] = self.timeLists[iname]["72t dist"].iloc[5:5+h]
+            if "early dist" in self.timeLists[iname].columns:
+                self.early_dist_in[i, :h] = self.timeLists[iname]["early dist"].iloc[5:5+h]
 
             # Values for last 5 years of Roth conversion and contributions stored at the end
             # of array and accessed with negative index.
@@ -1374,6 +1382,8 @@ class Plan:
         self.other_inc_in[:, :] = 0.0
         self.netinv_in[:, :] = 0.0
         self.Lambda_in[:, :] = 0.0
+        self.sepp_in[:, :] = 0.0
+        self.early_dist_in[:, :] = 0.0
         self.myRothX_in[:, :] = 0.0
         self.kappa_ijn[:, :, :] = 0.0
 
@@ -1389,6 +1399,8 @@ class Plan:
             "Roth IRA ctrb",
             "HSA ctrb",
             "Roth conv",
+            "72t dist",
+            "early dist",
             "big-ticket items",
         ]
         for i, iname in enumerate(self.inames):
@@ -1716,6 +1728,13 @@ class Plan:
                 self.B.setRange(self.vm["x"].idx(i, self.horizons[i] - 2), 0, 0)
                 self.B.setRange(self.vm["x"].idx(i, self.horizons[i] - 1), 0, 0)
 
+        # Forbid LP-optimized early withdrawals from tax-deferred accounts before age 59.5.
+        # User-specified 72(t) and penalized distributions are fixed inputs and unaffected.
+        if options.get("noPenaltyWithdrawals", False):
+            for i in range(self.N_i):
+                for n in range(min(self.n595[i], self.horizons[i])):
+                    self.B.setRange(self.vm["w"].idx(i, 1, n), 0, 0)
+
     def _add_safety_net(self, options):
         """
         Enforce minimum taxable account balances (safety net) for each individual.
@@ -1873,6 +1892,8 @@ class Plan:
                     + self.zetaBar_in[i, n]
                     + self.piBar_in[i, n]
                     + self.Lambda_in[i, n]
+                    + self.sepp_in[i, n]
+                    + 0.9 * self.early_dist_in[i, n]
                 )
                 row.addElem(self.vm["w"].idx(i, 0, n), -1)
                 penalty = 0.1 if n < self.n595[i] else 0
@@ -1913,11 +1934,13 @@ class Plan:
                 if ss_lp:
                     # Taxable SS is an LP variable (tss_n); omit the Psi_n*zetaBar parameter.
                     rhs += (self.omega_in[i, n] + self.other_inc_in[i, n]
-                            + self.netinv_in[i, n] + self.piBar_in[i, n])
+                            + self.netinv_in[i, n] + self.piBar_in[i, n]
+                            + self.sepp_in[i, n] + self.early_dist_in[i, n])
                 else:
                     rhs += (self.omega_in[i, n] + self.other_inc_in[i, n]
                             + self.netinv_in[i, n]
-                            + self.Psi_n[n] * self.zetaBar_in[i, n] + self.piBar_in[i, n])
+                            + self.Psi_n[n] * self.zetaBar_in[i, n] + self.piBar_in[i, n]
+                            + self.sepp_in[i, n] + self.early_dist_in[i, n])
                 # HSA contributions are pre-tax deductions (reduce ordinary taxable income).
                 rhs -= self.kappa_ijn[i, 3, n]
                 row.addElem(self.vm["w"].idx(i, 1, n), -1)
@@ -3238,9 +3261,11 @@ class Plan:
         self.T_tn = self.f_tn * self.theta_tn
         self.T_n = np.sum(self.T_tn, axis=0)
         self.P_n = np.zeros(Nn)
-        # Add early withdrawal penalty if any.
+        # Add early withdrawal penalty if any (LP-optimized withdrawals before 59.5).
         for i in range(Ni):
             self.P_n[0:self.n595[i]] += 0.1 * self.w_ijn[i, 1, 0:self.n595[i]]
+            # Add penalty for user-planned penalized distributions.
+            self.P_n[0:self.n595[i]] += 0.1 * self.early_dist_in[i, 0:self.n595[i]]
 
         self.T_n += self.P_n
         # Compute partial distribution at the passing of first spouse.

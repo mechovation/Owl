@@ -499,7 +499,7 @@ def getSolveParameters():
     optList = ["netSpending", "maxRothConversion", "noRothConversions",
                "startRothConversions", "bequest", "solver",
                "spendingSlack", "oppCostX", "amoRoth", "amoSurplus", "withSCLoop",
-               "noLateSurplus",]
+               "noLateSurplus", "noPenaltyWithdrawals",]
 
     for opt in optList:
         val = getCaseKey(opt)
