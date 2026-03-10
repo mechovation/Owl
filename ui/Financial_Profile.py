@@ -115,13 +115,15 @@ For these initial five years, only Roth-related entries are read; all other colu
                 "72(t) dist",
                 min_value=0.0,
                 format="accounting",
-                help="IRC §72(t) SEPP: penalty-free fixed IRA distributions. Treated as ordinary income with no 10% early withdrawal penalty.",
+                help="IRC §72(t) SEPP: penalty-free fixed IRA distributions. "
+                     "Treated as ordinary income with no 10% early withdrawal penalty.",
             )
             formatdic["early dist"] = st.column_config.NumberColumn(
                 "Early dist (penalized)",
                 min_value=0.0,
                 format="accounting",
-                help="Planned early IRA distributions subject to the 10% penalty. Treated as ordinary income plus 10% penalty tax.",
+                help="Planned early IRA distributions subject to the 10% penalty. "
+                     "Treated as ordinary income plus 10% penalty tax.",
             )
 
             styled_df = df.style.apply(owb.highlight_year_row, axis=1)
